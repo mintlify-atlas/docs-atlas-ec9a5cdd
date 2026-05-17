@@ -1,0 +1,189 @@
+---
+title: "Install ParMETIS 4.0.3 from source on Linux and macOS"
+description: "Step-by-step guide to building ParMETIS 4.0.3 from source, including GKlib and METIS dependencies, using CMake 2.8+ and an MPI compiler wrapper."
+---
+
+ParMETIS is distributed as source code and must be compiled on the target system. The build system uses CMake and GNU Make. You must first install a C compiler, MPI library, and the two upstream dependencies (GKlib and METIS) before building ParMETIS itself.
+
+## Prerequisites
+
+You need the following tools available on your system before you begin:
+
+| Requirement | Minimum version | Notes |
+|-------------|----------------|-------|
+| C compiler (gcc) | C99 support | Other C99-compliant compilers also work |
+| CMake | 2.8 | Required by the build system |
+| MPI library | Any | MPICH and OpenMPI are both supported |
+| GKlib | Latest | Must be installed before METIS |
+| METIS | Latest | Must be built with the same integer/float widths as ParMETIS |
+
+<Note>
+  ParMETIS, METIS, and GKlib must all use the same data type widths (32-bit or 64-bit integers and floating-point numbers). The widths are set in METIS' `include/metis.h` via the `IDXTYPEWIDTH` and `REALTYPEWIDTH` constants.
+</Note>
+
+## Installation steps
+
+<Steps>
+  <Step title="Install system dependencies">
+    On Ubuntu or Debian, install the compiler toolchain, CMake, and an MPI library with `apt-get`.
+
+    <CodeGroup>
+
+    ```bash Ubuntu / Debian
+    sudo apt-get install build-essential
+    sudo apt-get install cmake
+    sudo apt-get install mpich
+    ```
+
+    ```bash OpenMPI alternative
+    sudo apt-get install build-essential
+    sudo apt-get install cmake
+    sudo apt-get install libopenmpi-dev openmpi-bin
+    ```
+
+    </CodeGroup>
+
+    After installation, verify your MPI compiler wrapper is available:
+
+    ```bash
+    mpicc --version
+    ```
+  </Step>
+
+  <Step title="Install GKlib">
+    Clone the GKlib repository and install it to your chosen prefix. The example below uses `~/local` as the install prefix, which is also the default for ParMETIS.
+
+    ```bash
+    git clone https://github.com/KarypisLab/GKlib.git
+    cd GKlib
+    make config prefix=~/local
+    make install
+    ```
+  </Step>
+
+  <Step title="Install METIS">
+    Clone and build METIS. Use the same prefix as GKlib so that ParMETIS can find both automatically.
+
+    ```bash
+    git clone https://github.com/KarypisLab/METIS.git
+    cd METIS
+    make config cc=gcc prefix=~/local
+    make install
+    ```
+
+    <Note>
+      Before building METIS, you can set the integer and floating-point data type widths by editing `include/metis.h` and setting `IDXTYPEWIDTH` to `32` or `64`. ParMETIS inherits these widths automatically. On 32-bit systems, only `IDXTYPEWIDTH=32` is supported.
+    </Note>
+  </Step>
+
+  <Step title="Clone and configure ParMETIS">
+    Clone the ParMETIS repository, then run `make config` to generate the CMake build files. Pass `cc=mpicc` to ensure the MPI compiler wrapper is used.
+
+    ```bash
+    git clone https://github.com/KarypisLab/ParMETIS.git
+    cd ParMETIS
+    make config cc=mpicc prefix=~/local
+    ```
+
+    If GKlib and METIS were installed to a different prefix than `~/local`, specify their paths explicitly:
+
+    ```bash
+    make config cc=mpicc prefix=~/local gklib_path=~/local metis_path=~/local
+    ```
+  </Step>
+
+  <Step title="Build and install">
+    Compile the library and install the binaries, headers, and library files:
+
+    ```bash
+    make install
+    ```
+
+    The following output directories are created under your install prefix:
+
+    | Directory | Contents |
+    |-----------|----------|
+    | `~/local/bin` | Command-line programs |
+    | `~/local/include` | Header file (`parmetis.h`) |
+    | `~/local/lib` | Static or shared library (`libparmetis.a` / `libparmetis.so`) |
+  </Step>
+</Steps>
+
+## Configuration options
+
+Pass these options to `make config` to customize the build.
+
+### Core options
+
+<ParamField path="cc" type="string" default="mpicc">
+  The C compiler to use. Set to `mpicc` (or your MPI compiler wrapper) to enable MPI support.
+</ParamField>
+
+<ParamField path="shared" type="number" default="0">
+  Set to `1` to build a shared library (`libparmetis.so`) instead of the default static library (`libparmetis.a`).
+</ParamField>
+
+<ParamField path="prefix" type="string" default="~/local">
+  The installation root. Headers go to `PREFIX/include`, libraries to `PREFIX/lib`, and programs to `PREFIX/bin`.
+</ParamField>
+
+<ParamField path="gklib_path" type="string">
+  The prefix where GKlib is installed. Omit this if GKlib was installed to the same prefix as ParMETIS.
+</ParamField>
+
+<ParamField path="metis_path" type="string">
+  The prefix where METIS is installed. Omit this if METIS was installed to the same prefix as ParMETIS.
+</ParamField>
+
+### Debug options
+
+These options are intended for development and testing. They reduce performance and should not be used in production builds.
+
+<ParamField path="gdb" type="number" default="0">
+  Set to `1` to include GDB debug symbols in the build.
+</ParamField>
+
+<ParamField path="debug" type="number" default="0">
+  Set to `1` to enable general debugging support.
+</ParamField>
+
+<ParamField path="assert" type="number" default="0">
+  Set to `1` to enable internal assertions.
+</ParamField>
+
+<ParamField path="assert2" type="number" default="0">
+  Set to `1` to enable very expensive internal assertions. Only use this when diagnosing deep bugs.
+</ParamField>
+
+## Other make commands
+
+| Command | Effect |
+|---------|--------|
+| `make uninstall` | Removes all files placed by `make install`. |
+| `make clean` | Removes compiled object files but keeps the CMake configuration. |
+| `make distclean` | Removes all object files **and** the build directory. Run before reconfiguring from scratch. |
+
+## Verifying the installation
+
+After installation, confirm the library and header are in place:
+
+```bash
+ls ~/local/lib/libparmetis*
+ls ~/local/include/parmetis.h
+```
+
+To confirm the MPI environment works, compile a minimal test:
+
+```bash
+echo '#include <parmetis.h>' | mpicc -x c - -I~/local/include -L~/local/lib -lparmetis -lmetis -o /dev/null
+```
+
+A clean exit (no error output) confirms the compiler can find the headers and link against the library.
+
+<Tip>
+  Add `~/local/lib` to your `LD_LIBRARY_PATH` if you built a shared library and want to run programs without specifying the library path explicitly:
+
+  ```bash
+  export LD_LIBRARY_PATH=~/local/lib:$LD_LIBRARY_PATH
+  ```
+</Tip>

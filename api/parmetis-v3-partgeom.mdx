@@ -1,0 +1,73 @@
+---
+title: "ParMETIS_V3_PartGeom — geometry-only fast partitioning"
+description: "Partitions a distributed graph using space-filling curves on vertex coordinates. Faster than multilevel methods but lower quality; no adjacency arrays required."
+---
+
+`ParMETIS_V3_PartGeom` partitions a distributed set of vertices using space-filling curve techniques applied to their spatial coordinates. Because it does not analyze graph topology, it runs significantly faster than multilevel methods but typically produces higher edge cuts. This function is most useful as a rapid initial partition before further refinement, or in situations where adjacency information is unavailable. No `xadj` or `adjncy` arrays are required.
+
+```c
+int ParMETIS_V3_PartGeom(
+    idx_t *vtxdist, idx_t *ndims, real_t *xyz, idx_t *part, MPI_Comm *comm);
+```
+
+## Parameters
+
+<ParamField path="vtxdist" type="idx_t*">
+  Distribution of vertices across processes. `vtxdist[i]` is the global index of the first vertex on process `i`, and `vtxdist[i+1] - vtxdist[i]` is the number of local vertices on process `i`. Size `npes + 1`; must be identical on all processes.
+</ParamField>
+
+<ParamField path="ndims" type="idx_t*">
+  Number of coordinate dimensions. Must be `2` (2D) or `3` (3D).
+</ParamField>
+
+<ParamField path="xyz" type="real_t*">
+  Vertex coordinates for all local vertices, stored interleaved by vertex: `[x0, y0, z0, x1, y1, z1, ...]`. Size `local_nvtxs * ndims`.
+</ParamField>
+
+<ParamField path="part" type="idx_t*">
+  **Output.** Partition assignment for each local vertex. `part[i]` is the partition ID of local vertex `i`. The caller must allocate this array with at least `local_nvtxs` elements. The number of partitions produced equals the number of MPI processes.
+</ParamField>
+
+<ParamField path="comm" type="MPI_Comm*">
+  Pointer to the MPI communicator covering all participating processes.
+</ParamField>
+
+## Return value
+
+Returns `METIS_OK` (1) on success. Any other value indicates an error.
+
+<Note>
+  This function does not use graph topology. For better partition quality when adjacency data is available, use `ParMETIS_V3_PartGeomKway` or `ParMETIS_V3_PartKway` instead.
+</Note>
+
+## Usage example
+
+```c
+#include <parmetis.h>
+
+int main(int argc, char *argv[]) {
+    MPI_Init(&argc, &argv);
+    MPI_Comm comm = MPI_COMM_WORLD;
+
+    int npes, rank;
+    MPI_Comm_size(comm, &npes);
+    MPI_Comm_rank(comm, &rank);
+
+    idx_t local_nvtxs = 10;
+    idx_t vtxdist[npes + 1];
+    for (int i = 0; i <= npes; i++) vtxdist[i] = i * local_nvtxs;
+
+    /* 3D coordinates for each local vertex */
+    idx_t ndims = 3;
+    real_t xyz[local_nvtxs * 3]; /* [x0,y0,z0, x1,y1,z1, ...] */
+
+    idx_t part[local_nvtxs];
+
+    int ret = ParMETIS_V3_PartGeom(vtxdist, &ndims, xyz, part, &comm);
+
+    if (ret != METIS_OK) { /* handle error */ }
+
+    MPI_Finalize();
+    return 0;
+}
+```

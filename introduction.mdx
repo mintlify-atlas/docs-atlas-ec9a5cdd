@@ -1,0 +1,75 @@
+---
+title: "Introduction to ParMETIS parallel graph partitioning"
+description: "ParMETIS is an MPI-based C library for partitioning graphs and meshes across distributed-memory systems using multilevel algorithms. Version 4.0.3."
+---
+
+ParMETIS is a parallel graph and mesh partitioning library developed at the University of Minnesota. It uses MPI for distributed-memory parallelism, allowing it to scale across clusters and multi-processor systems. The library implements multilevel recursive bisection, multilevel k-way partitioning, and multi-constraint partitioning schemes that produce high-quality partitions with low edge cuts and balanced workloads.
+
+<Note>
+  ParMETIS version 4.0.3 requires [GKlib](https://github.com/KarypisLab/GKlib) and [METIS](https://github.com/KarypisLab/METIS) as dependencies. Install both before building ParMETIS.
+</Note>
+
+## What ParMETIS does
+
+Partitioning a large graph or mesh across MPI processes is a core challenge in parallel scientific computing. ParMETIS accepts a distributed graph or mesh as input and assigns each vertex or element to one of *k* partitions such that:
+
+- The number of edges crossing partition boundaries (edge cut) is minimized.
+- Each partition receives a balanced share of the total vertex or edge weight.
+- The assignment respects any multi-constraint weight requirements.
+
+## Key capabilities
+
+<CardGroup cols={2}>
+  <Card title="Graph partitioning" icon="diagram-project" href="/api/parmetis-v3-partkway">
+    Partition distributed graphs using multilevel k-way or geometry-assisted algorithms to minimize edge cuts and balance vertex weights.
+  </Card>
+  <Card title="Mesh partitioning" icon="shapes" href="/api/parmetis-v3-partmeshkway">
+    Directly partition finite element meshes, or convert a mesh to its dual graph and partition the dual.
+  </Card>
+  <Card title="Adaptive repartitioning" icon="arrows-rotate" href="/api/parmetis-v3-adaptiverepart">
+    Dynamically rebalance an existing partition when vertex weights change, as in adaptive mesh refinement simulations.
+  </Card>
+  <Card title="Matrix ordering" icon="table" href="/api/parmetis-v3-nodend">
+    Compute nested dissection orderings that minimize fill-in for sparse direct linear solvers.
+  </Card>
+</CardGroup>
+
+## How it works
+
+ParMETIS implements the **multilevel paradigm**:
+
+1. **Coarsening** — the graph is successively contracted by matching and merging adjacent vertices until a small, manageable coarse graph is obtained.
+2. **Initial partitioning** — the coarse graph is partitioned using an exact or greedy algorithm.
+3. **Uncoarsening and refinement** — the partition is projected back through the hierarchy, and a local refinement algorithm (such as Kernighan-Lin/Fiduccia-Mattheyses) improves the partition at each level.
+
+Because ParMETIS coordinates this process across all MPI ranks simultaneously, it can handle graphs with hundreds of millions of vertices that would be too large for any single process.
+
+## Architecture and dependencies
+
+ParMETIS is a **C library** (C99) with an MPI-based API. It depends on two other libraries from the same lab:
+
+| Dependency | Role |
+|------------|------|
+| [GKlib](https://github.com/KarypisLab/GKlib) | Low-level utility library for memory allocation, sorting, and I/O |
+| [METIS](https://github.com/KarypisLab/METIS) | Sequential graph partitioning library; provides shared data type definitions (`idx_t`, `real_t`) |
+
+<Info>
+  The integer and floating-point data type widths (32-bit or 64-bit) used by ParMETIS are controlled by the `IDXTYPEWIDTH` and `REALTYPEWIDTH` constants defined when METIS is configured. Both libraries must be built with the same widths.
+</Info>
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="wrench" href="/installation">
+    Install prerequisites, clone dependencies, and build ParMETIS from source.
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Run a complete parallel graph partitioning example using `ParMETIS_V3_PartKway`.
+  </Card>
+  <Card title="API reference" icon="code" href="/api/parmetis-v3-partkway">
+    Detailed documentation for every public ParMETIS function.
+  </Card>
+  <Card title="Concepts" icon="book" href="/concepts/graph-representation">
+    Learn about graph representations, the CSR format, and distributed data structures.
+  </Card>
+</CardGroup>

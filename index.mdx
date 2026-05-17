@@ -1,133 +1,55 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "ParMETIS: Parallel Graph Partitioning Library"
+description: "ParMETIS is an MPI-based C library for parallel graph partitioning, mesh partitioning, and fill-reducing sparse matrix orderings using multilevel algorithms."
 ---
 
-## Setting up
+ParMETIS is a high-performance, MPI-based C library developed at the University of Minnesota for partitioning graphs and finite element meshes in parallel, as well as computing fill-reducing orderings for sparse matrices. It implements multilevel recursive bisection, multilevel k-way, and multi-constraint partitioning schemes designed for distributed-memory parallel systems.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="wrench" href="/installation">
+    Build and install ParMETIS from source with GKlib and METIS dependencies
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Partition your first graph in parallel with a working MPI example
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="API Reference" icon="code" href="/api/parmetis-v3-partkway">
+    Complete reference for all ParMETIS public API functions
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Concepts" icon="book" href="/concepts/graph-representation">
+    Understand graph representations, algorithms, and data structures
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What ParMETIS does
 
-Everything you need to create world-class documentation.
+ParMETIS operates on graphs and meshes distributed across MPI processes. Each process owns a contiguous range of vertices or elements, and ParMETIS coordinates inter-process communication to produce high-quality partitionings with low edge cuts and balanced partition weights.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Graph partitioning" icon="diagram-project" href="/guides/graph-partitioning">
+    k-way and geometry-assisted partitioning for distributed graphs
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Mesh partitioning" icon="shapes" href="/guides/mesh-partitioning">
+    Direct partitioning of finite element meshes and dual graph construction
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Adaptive repartitioning" icon="arrows-rotate" href="/guides/adaptive-repartitioning">
+    Dynamic load balancing for evolving meshes in adaptive simulations
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Matrix ordering" icon="table" href="/guides/node-ordering">
+    Nested dissection orderings to minimize fill in sparse direct solvers
   </Card>
-</Columns>
+</CardGroup>
 
-## Make your content agent ready
+## Key capabilities
 
-Make your docs work for humans and AI agents alike.
+<CardGroup cols={2}>
+  <Card title="Multi-constraint partitioning" icon="sliders" href="/guides/multi-constraint">
+    Balance multiple vertex weight constraints simultaneously for multi-physics codes
+  </Card>
+  <Card title="Configuration reference" icon="gear" href="/configuration/build-options">
+    Build options, data type widths, and runtime options array
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+ParMETIS requires [GKlib](https://github.com/KarypisLab/GKlib) and [METIS](https://github.com/KarypisLab/METIS) as dependencies. Install both before building ParMETIS.
+</Note>

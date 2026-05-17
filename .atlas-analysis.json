@@ -1,0 +1,98 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "ParMETIS",
+  "projectDescription": "An MPI-based parallel C library for graph partitioning, finite element mesh partitioning, and fill-reducing sparse matrix orderings using multilevel algorithms.",
+  "theme": "aspen",
+  "primaryColor": "#1A6B9A",
+  "lightColor": "#3B9DD2",
+  "darkColor": "#0D3F5F",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "concepts/graph-representation",
+              "concepts/partitioning-algorithms",
+              "concepts/matrix-ordering"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/graph-partitioning",
+              "guides/mesh-partitioning",
+              "guides/adaptive-repartitioning",
+              "guides/node-ordering",
+              "guides/multi-constraint"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/build-options",
+              "configuration/data-types",
+              "configuration/options-array"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Partitioning",
+            "pages": [
+              "api/parmetis-v3-partkway",
+              "api/parmetis-v3-partgeomkway",
+              "api/parmetis-v3-partgeom",
+              "api/parmetis-v3-refinekway",
+              "api/parmetis-v3-adaptiverepart"
+            ]
+          },
+          {
+            "group": "Mesh & Ordering",
+            "pages": [
+              "api/parmetis-v3-mesh2dual",
+              "api/parmetis-v3-partmeshkway",
+              "api/parmetis-v3-nodend",
+              "api/parmetis-v32-nodend"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Parallel k-way graph partitioning using multilevel algorithms",
+    "Geometry-based partitioning with space-filling curves",
+    "Adaptive repartitioning for dynamic load balancing",
+    "Fill-reducing nested dissection ordering for sparse matrices",
+    "Parallel finite element mesh partitioning",
+    "Multi-constraint partitioning for multi-physics simulations",
+    "MPI-based distributed-memory parallelism",
+    "32/64-bit integer and floating-point support"
+  ],
+  "publicApiSurface": [
+    "ParMETIS_V3_PartKway",
+    "ParMETIS_V3_PartGeomKway",
+    "ParMETIS_V3_PartGeom",
+    "ParMETIS_V3_RefineKway",
+    "ParMETIS_V3_AdaptiveRepart",
+    "ParMETIS_V3_Mesh2Dual",
+    "ParMETIS_V3_PartMeshKway",
+    "ParMETIS_V3_NodeND",
+    "ParMETIS_V32_NodeND",
+    "ParMETIS_SerialNodeND"
+  ]
+}
